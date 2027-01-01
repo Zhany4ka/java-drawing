@@ -7,6 +7,7 @@ public final class TestRunner {
         int total = 0;
         total += DrawingModelTest.run();
         total += DrawPanelTest.run();
+        total += DrawingExporterTest.run();
         System.out.println("All tests passed (" + total + " checks)");
     }
 }
