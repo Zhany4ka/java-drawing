@@ -40,6 +40,9 @@ public final class DrawingModelTest {
         testSettingsAreCapturedAtStrokeStart();
         testUndo();
         testUndoActiveStroke();
+        testRedo();
+        testNewStrokeClearsRedo();
+        testClearClearsRedo();
         testClear();
         testStrokeListIsUnmodifiable();
         return checks;
@@ -52,6 +55,7 @@ public final class DrawingModelTest {
         check(model.getStrokeCount() == 0, "starts empty");
         check(!model.isDrawing(), "not drawing initially");
         check(!model.canUndo(), "cannot undo initially");
+        check(!model.canRedo(), "cannot redo initially");
     }
 
     private static void testRadiusValidation() {
@@ -123,6 +127,7 @@ public final class DrawingModelTest {
         check(model.canUndo(), "can undo with strokes");
         check(model.undo(), "first undo succeeds");
         check(model.getStrokeCount() == 1, "one stroke remains");
+        check(model.canRedo(), "undo made a stroke available for redo");
         check(model.undo(), "second undo succeeds");
         check(model.getStrokeCount() == 0, "empty after undoing all");
         check(!model.canUndo(), "nothing left to undo");
@@ -136,6 +141,50 @@ public final class DrawingModelTest {
         check(!model.isDrawing(), "undo clears active stroke");
         model.extendStroke(5, 5);
         check(model.getStrokeCount() == 0, "no stroke resurrected");
+    }
+
+    private static void testRedo() {
+        DrawingModel model = new DrawingModel();
+        check(!model.redo(), "redo on empty returns false");
+        BrushStroke first = model.beginStroke(1, 1);
+        model.endStroke();
+        BrushStroke second = model.beginStroke(2, 2);
+        model.endStroke();
+
+        model.undo();
+        model.undo();
+        check(model.getStrokeCount() == 0, "both strokes undone");
+        check(model.canRedo(), "redo stack has two strokes");
+        check(model.redo(), "first redo succeeds");
+        check(model.getStrokeCount() == 1, "one stroke restored");
+        check(model.getStrokes().get(0) == first, "original order restored");
+        check(model.redo(), "second redo succeeds");
+        check(model.getStrokeCount() == 2, "both strokes restored");
+        check(model.getStrokes().get(1) == second, "second stroke restored in order");
+        check(!model.canRedo(), "redo stack is empty");
+        check(!model.redo(), "extra redo returns false");
+    }
+
+    private static void testNewStrokeClearsRedo() {
+        DrawingModel model = new DrawingModel();
+        model.beginStroke(1, 1);
+        model.endStroke();
+        model.undo();
+        check(model.canRedo(), "redo available after undo");
+        model.beginStroke(5, 5);
+        check(!model.canRedo(), "new stroke discards redo history");
+        check(!model.redo(), "redo is a no-op after a new stroke");
+        check(model.getStrokeCount() == 1, "only the new stroke remains");
+    }
+
+    private static void testClearClearsRedo() {
+        DrawingModel model = new DrawingModel();
+        model.beginStroke(1, 1);
+        model.endStroke();
+        model.undo();
+        model.clear();
+        check(!model.canRedo(), "clear discards redo history");
+        check(!model.redo(), "redo after clear is a no-op");
     }
 
     private static void testClear() {

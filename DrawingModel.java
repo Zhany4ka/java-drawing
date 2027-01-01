@@ -15,6 +15,7 @@ public final class DrawingModel {
     public static final int DEFAULT_RADIUS = 5;
 
     private final List<BrushStroke> strokes = new ArrayList<>();
+    private final List<BrushStroke> redoStack = new ArrayList<>();
     private BrushStroke activeStroke;
     private int brushRadius = DEFAULT_RADIUS;
     private Color brushColor = Color.RED;
@@ -45,6 +46,7 @@ public final class DrawingModel {
         if (activeStroke != null) {
             endStroke();
         }
+        redoStack.clear();
         activeStroke = new BrushStroke(x, y, brushRadius, brushColor);
         strokes.add(activeStroke);
         return activeStroke;
@@ -78,21 +80,36 @@ public final class DrawingModel {
         return !strokes.isEmpty();
     }
 
+    public boolean canRedo() {
+        return !redoStack.isEmpty();
+    }
+
     /** Removes the most recent stroke and returns whether one was removed. */
     public boolean undo() {
         if (strokes.isEmpty()) {
             return false;
         }
         BrushStroke removed = strokes.remove(strokes.size() - 1);
+        redoStack.add(removed);
         if (removed == activeStroke) {
             activeStroke = null;
         }
         return true;
     }
 
+    /** Restores the most recently undone stroke and returns whether one was restored. */
+    public boolean redo() {
+        if (redoStack.isEmpty()) {
+            return false;
+        }
+        strokes.add(redoStack.remove(redoStack.size() - 1));
+        return true;
+    }
+
     /** Removes every stroke and forgets the active one. */
     public void clear() {
         strokes.clear();
+        redoStack.clear();
         activeStroke = null;
     }
 }
