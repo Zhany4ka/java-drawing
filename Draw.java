@@ -87,6 +87,8 @@ public class Draw extends JPanel {
         tools.add(colorButton("Red", Color.RED));
         tools.add(colorButton("Green", Color.GREEN));
         tools.add(colorButton("Blue", Color.BLUE));
+        tools.add(colorButton("Black", Color.BLACK));
+        tools.add(colorButton("Orange", Color.ORANGE));
 
         JSpinner radius = new JSpinner(new SpinnerNumberModel(
             model.getBrushRadius(), DrawingModel.MIN_RADIUS, DrawingModel.MAX_RADIUS, 1
