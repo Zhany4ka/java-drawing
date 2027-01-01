@@ -6,6 +6,7 @@ public final class TestRunner {
     public static void main(String[] args) {
         int total = 0;
         total += DrawingModelTest.run();
+        total += BrushStrokeTest.run();
         total += DrawPanelTest.run();
         total += DrawingExporterTest.run();
         System.out.println("All tests passed (" + total + " checks)");

@@ -45,10 +45,10 @@ javac -encoding UTF-8 -d out/test-classes *.java tests/*.java
 java -cp out/test-classes TestRunner
 ```
 
-The 63 checks cover the drawing model (stroke lifecycle, brush settings,
-undo, clear, validation), panel mouse wiring and painting, and PNG export
-(image dimensions, background, strokes, layering, file writing and extension
-handling).
+The 77 checks cover individual strokes, the drawing model (stroke lifecycle,
+brush settings, undo, clear, validation), panel mouse wiring and painting, and
+PNG export (image dimensions, background, strokes, layering, file writing and
+extension handling).
 
 ## Project layout
 
