@@ -6,10 +6,14 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
+import java.io.IOException;
 import java.util.Objects;
 import javax.swing.JButton;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
@@ -108,7 +112,29 @@ public class Draw extends JPanel {
             repaint();
         });
         tools.add(clear);
+
+        JButton save = new JButton("Save PNG");
+        save.setToolTipText("Export the drawing as a PNG image");
+        save.addActionListener(event -> exportPng());
+        tools.add(save);
         return tools;
+    }
+
+    private void exportPng() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setDialogTitle("Save drawing as PNG");
+        if (chooser.showSaveDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File target = DrawingExporter.withPngExtension(chooser.getSelectedFile());
+        try {
+            DrawingExporter.writePng(model, target, Math.max(1, getWidth()), Math.max(1, getHeight()));
+        } catch (IOException error) {
+            JOptionPane.showMessageDialog(
+                this, "Could not save image: " + error.getMessage(),
+                "Save failed", JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     private static void showWindow() {
