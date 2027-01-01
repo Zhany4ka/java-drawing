@@ -9,6 +9,7 @@ public final class TestRunner {
         total += BrushStrokeTest.run();
         total += DrawPanelTest.run();
         total += DrawingExporterTest.run();
+        total += ShortcutTest.run();
         System.out.println("All tests passed (" + total + " checks)");
     }
 }

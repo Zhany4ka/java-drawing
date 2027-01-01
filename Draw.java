@@ -4,11 +4,16 @@ import java.awt.Dimension;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.event.ActionEvent;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.Objects;
+import javax.swing.AbstractAction;
+import javax.swing.ActionMap;
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
@@ -16,11 +21,16 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
+import javax.swing.InputMap;
+import javax.swing.KeyStroke;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingUtilities;
 
 public class Draw extends JPanel {
     private static final long serialVersionUID = 1L;
+    public static final String UNDO_ACTION = "drawing.undo";
+    public static final String REDO_ACTION = "drawing.redo";
+    public static final String SAVE_ACTION = "drawing.save";
     private final DrawingModel model;
 
     public Draw() {
@@ -57,11 +67,48 @@ public class Draw extends JPanel {
         };
         addMouseListener(brush);
         addMouseMotionListener(brush);
+        installShortcuts();
     }
 
     /** Returns the model backing this canvas, useful for undo/clear/export. */
     public DrawingModel getModel() {
         return model;
+    }
+
+    private void installShortcuts() {
+        InputMap inputMap = getInputMap(WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actionMap = getActionMap();
+
+        inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK), UNDO_ACTION);
+        inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_Y, InputEvent.CTRL_DOWN_MASK), REDO_ACTION);
+        inputMap.put(
+            KeyStroke.getKeyStroke(
+                KeyEvent.VK_Z, InputEvent.CTRL_DOWN_MASK | InputEvent.SHIFT_DOWN_MASK
+            ),
+            REDO_ACTION
+        );
+        inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.CTRL_DOWN_MASK), SAVE_ACTION);
+
+        actionMap.put(UNDO_ACTION, new AbstractAction("Undo") {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                model.undo();
+                repaint();
+            }
+        });
+        actionMap.put(REDO_ACTION, new AbstractAction("Redo") {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                model.redo();
+                repaint();
+            }
+        });
+        actionMap.put(SAVE_ACTION, new AbstractAction("Save PNG") {
+            @Override
+            public void actionPerformed(ActionEvent event) {
+                exportPng();
+            }
+        });
     }
 
     @Override
@@ -100,7 +147,7 @@ public class Draw extends JPanel {
         tools.add(radius);
 
         JButton undo = new JButton("Undo");
-        undo.setToolTipText("Remove the last stroke");
+        undo.setToolTipText("Remove the last stroke (Ctrl+Z)");
         undo.addActionListener(event -> {
             model.undo();
             repaint();
@@ -108,7 +155,7 @@ public class Draw extends JPanel {
         tools.add(undo);
 
         JButton redo = new JButton("Redo");
-        redo.setToolTipText("Restore the last undone stroke");
+        redo.setToolTipText("Restore the last undone stroke (Ctrl+Y)");
         redo.addActionListener(event -> {
             model.redo();
             repaint();
@@ -124,7 +171,7 @@ public class Draw extends JPanel {
         tools.add(clear);
 
         JButton save = new JButton("Save PNG");
-        save.setToolTipText("Export the drawing as a PNG image");
+        save.setToolTipText("Export the drawing as a PNG image (Ctrl+S)");
         save.addActionListener(event -> exportPng());
         tools.add(save);
         return tools;
