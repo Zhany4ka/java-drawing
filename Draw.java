@@ -107,6 +107,14 @@ public class Draw extends JPanel {
         });
         tools.add(undo);
 
+        JButton redo = new JButton("Redo");
+        redo.setToolTipText("Restore the last undone stroke");
+        redo.addActionListener(event -> {
+            model.redo();
+            repaint();
+        });
+        tools.add(redo);
+
         JButton clear = new JButton("Clear");
         clear.setToolTipText("Remove all strokes");
         clear.addActionListener(event -> {
