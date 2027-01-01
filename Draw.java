@@ -102,6 +102,22 @@ public class Draw extends JPanel {
         radiusLabel.setLabelFor(radius);
         tools.add(radiusLabel);
         tools.add(radius);
+
+        JButton undo = new JButton("Undo");
+        undo.setToolTipText("Remove the last stroke");
+        undo.addActionListener(event -> {
+            model.undo();
+            repaint();
+        });
+        tools.add(undo);
+
+        JButton clear = new JButton("Clear");
+        clear.setToolTipText("Remove all strokes");
+        clear.addActionListener(event -> {
+            model.clear();
+            repaint();
+        });
+        tools.add(clear);
         return tools;
     }
 
