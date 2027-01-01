@@ -11,6 +11,7 @@ that can be tested without a display.
 - Adjustable brush radius from 1 to 50 pixels
 - Undo removes the last stroke, Redo restores it; Clear removes everything
 - Save PNG exports the current canvas as an image
+- Keyboard shortcuts: Ctrl+Z undo, Ctrl+Y or Ctrl+Shift+Z redo, Ctrl+S save
 
 ## Requirements
 
@@ -45,10 +46,10 @@ javac -encoding UTF-8 -d out/test-classes *.java tests/*.java
 java -cp out/test-classes TestRunner
 ```
 
-The 96 checks cover individual strokes, the drawing model (stroke lifecycle,
+The 105 checks cover individual strokes, the drawing model (stroke lifecycle,
 brush settings, undo/redo history, clear, validation), panel mouse wiring and
-painting, and PNG export (image dimensions, background, strokes, layering,
-file writing and extension handling).
+painting, keyboard/action bindings, and PNG export (image dimensions,
+background, strokes, layering, file writing and extension handling).
 
 ## Project layout
 

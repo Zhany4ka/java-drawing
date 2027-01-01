@@ -58,7 +58,9 @@ in a dialog.
 - `DrawPanelTest` — left/right mouse wiring and headless painting into an
   image;
 - `DrawingExporterTest` — argument validation, blank/custom backgrounds,
-  stroke and layer rendering, off-canvas strokes, PNG signature and reload.
+  stroke and layer rendering, off-canvas strokes, PNG signature and reload;
+- `ShortcutTest` — undo/redo action handlers, Ctrl+Z/Ctrl+Y/Ctrl+Shift+Z/Ctrl+S
+  input-map bindings and save-action registration.
 
 `scripts/test.ps1` and `scripts/test.sh` compile the production sources and
 tests into `out/test-classes` and run `TestRunner`. `out/` and `*.class` are
