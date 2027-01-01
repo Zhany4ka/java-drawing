@@ -8,7 +8,7 @@ view so most behaviour can be tested in a headless JVM.
 | Layer | Class | Responsibility |
 | --- | --- | --- |
 | Model | `BrushStroke` | One stroke: start point, radius, colour, point count and `Path2D` |
-| Model | `DrawingModel` | Ordered strokes, active stroke, brush radius/colour, undo, clear |
+| Model | `DrawingModel` | Ordered strokes, active stroke, brush radius/colour, undo/redo, clear |
 | Renderer | `StrokeRenderer` | Paints all model strokes onto a `Graphics2D` |
 | View | `Draw` | Mouse listeners, toolbar and repaint scheduling |
 | Export | `DrawingExporter` | Renders the model to a `BufferedImage` and writes PNG |
@@ -27,7 +27,11 @@ brush settings and calls `undo()`/`clear()`, and `paintComponent` delegates to
 - Starting a stroke while another is active ends the previous one first.
 - `extendStroke` is ignored when no stroke is active.
 - `undo` removes the most recent stroke; if that stroke was active the model
-  leaves drawing state. It returns `false` when there is nothing to undo.
+  leaves drawing state. It returns `false` when there is nothing to undo and
+  pushes the removed stroke onto the redo stack.
+- `redo` restores the most recently undone stroke in original order and
+  returns `false` when there is nothing to redo.
+- `beginStroke` (a new stroke) and `clear` discard the redo history.
 - `clear` removes all strokes and ends the active one.
 
 Rendering paints a filled circle at the start point and strokes the `Path2D`
@@ -50,7 +54,7 @@ in a dialog.
 
 - `BrushStrokeTest` — validation, getters, path segments, independence;
 - `DrawingModelTest` — defaults, brush validation, stroke lifecycle, undo,
-  clear, read-only stroke list;
+  redo, redo invalidation, clear, read-only stroke list;
 - `DrawPanelTest` — left/right mouse wiring and headless painting into an
   image;
 - `DrawingExporterTest` — argument validation, blank/custom backgrounds,

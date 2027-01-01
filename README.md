@@ -9,7 +9,7 @@ that can be tested without a display.
 - Draw dots and strokes with the left mouse button
 - Red, green, blue, black and orange brush colours (applied to the next stroke)
 - Adjustable brush radius from 1 to 50 pixels
-- Undo removes the last stroke; Clear removes everything
+- Undo removes the last stroke, Redo restores it; Clear removes everything
 - Save PNG exports the current canvas as an image
 
 ## Requirements
@@ -45,10 +45,10 @@ javac -encoding UTF-8 -d out/test-classes *.java tests/*.java
 java -cp out/test-classes TestRunner
 ```
 
-The 77 checks cover individual strokes, the drawing model (stroke lifecycle,
-brush settings, undo, clear, validation), panel mouse wiring and painting, and
-PNG export (image dimensions, background, strokes, layering, file writing and
-extension handling).
+The 96 checks cover individual strokes, the drawing model (stroke lifecycle,
+brush settings, undo/redo history, clear, validation), panel mouse wiring and
+painting, and PNG export (image dimensions, background, strokes, layering,
+file writing and extension handling).
 
 ## Project layout
 
