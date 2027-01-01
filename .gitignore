@@ -1,0 +1,16 @@
+# Compiled classes and build output
+*.class
+out/
+build/
+target/
+
+# IDE and local tooling
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Logs
+*.log
