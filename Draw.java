@@ -8,8 +8,7 @@ import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Ellipse2D;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Objects;
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -20,12 +19,14 @@ import javax.swing.SwingUtilities;
 
 public class Draw extends JPanel {
     private static final long serialVersionUID = 1L;
-    private final List<BrushStroke> strokes = new ArrayList<>();
-    private BrushStroke activeStroke;
-    private int brushRadius = 5;
-    private Color brushColor = Color.RED;
+    private final DrawingModel model;
 
     public Draw() {
+        this(new DrawingModel());
+    }
+
+    public Draw(DrawingModel model) {
+        this.model = Objects.requireNonNull(model, "model");
         setBackground(Color.WHITE);
         MouseAdapter brush = new MouseAdapter() {
             @Override
@@ -33,15 +34,14 @@ public class Draw extends JPanel {
                 if (!SwingUtilities.isLeftMouseButton(event)) {
                     return;
                 }
-                activeStroke = new BrushStroke(event.getX(), event.getY(), brushRadius, brushColor);
-                strokes.add(activeStroke);
+                model.beginStroke(event.getX(), event.getY());
                 repaint();
             }
 
             @Override
             public void mouseDragged(MouseEvent event) {
-                if (activeStroke != null) {
-                    activeStroke.addPoint(event.getX(), event.getY());
+                if (model.isDrawing()) {
+                    model.extendStroke(event.getX(), event.getY());
                     repaint();
                 }
             }
@@ -49,12 +49,17 @@ public class Draw extends JPanel {
             @Override
             public void mouseReleased(MouseEvent event) {
                 if (SwingUtilities.isLeftMouseButton(event)) {
-                    activeStroke = null;
+                    model.endStroke();
                 }
             }
         };
         addMouseListener(brush);
         addMouseMotionListener(brush);
+    }
+
+    /** Returns the model backing this canvas, useful for undo/clear/export. */
+    public DrawingModel getModel() {
+        return model;
     }
 
     @Override
@@ -63,7 +68,7 @@ public class Draw extends JPanel {
         Graphics2D canvas = (Graphics2D) graphics.create();
         try {
             canvas.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            for (BrushStroke stroke : strokes) {
+            for (BrushStroke stroke : model.getStrokes()) {
                 canvas.setColor(stroke.getColor());
                 canvas.setStroke(new BasicStroke(stroke.getRadius() * 2, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
                 canvas.fill(new Ellipse2D.Double(
@@ -79,7 +84,7 @@ public class Draw extends JPanel {
 
     private JButton colorButton(String name, Color color) {
         JButton button = new JButton(name);
-        button.addActionListener(event -> brushColor = color);
+        button.addActionListener(event -> model.setBrushColor(color));
         return button;
     }
 
@@ -89,8 +94,10 @@ public class Draw extends JPanel {
         tools.add(colorButton("Green", Color.GREEN));
         tools.add(colorButton("Blue", Color.BLUE));
 
-        JSpinner radius = new JSpinner(new SpinnerNumberModel(brushRadius, 1, 50, 1));
-        radius.addChangeListener(event -> brushRadius = (Integer) radius.getValue());
+        JSpinner radius = new JSpinner(new SpinnerNumberModel(
+            model.getBrushRadius(), DrawingModel.MIN_RADIUS, DrawingModel.MAX_RADIUS, 1
+        ));
+        radius.addChangeListener(event -> model.setBrushRadius((Integer) radius.getValue()));
         JLabel radiusLabel = new JLabel("Radius");
         radiusLabel.setLabelFor(radius);
         tools.add(radiusLabel);
